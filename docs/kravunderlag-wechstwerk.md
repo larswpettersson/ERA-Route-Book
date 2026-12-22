@@ -338,6 +338,20 @@ Feature: Tillgänglighet
   @WW-A11Y-4 @built
   Scenario: Kontrast
     Then har text minst 4,5:1 och komponenters gränser minst 3:1 mot bakgrunden
+    And det gäller i både ljust och mörkt tema
+
+  @WW-A11Y-5 @tested
+  Scenario: Ljust och mörkt tema
+    Given användaren har inte valt tema
+    When appen öppnas
+    Then följer temat systemets inställning
+    And användaren kan byta tema med en knapp, och valet finns kvar nästa gång
+
+  @WW-A11Y-6 @built
+  Scenario: Exporten är ljus i mörkt tema
+    Given appen visas i mörkt tema
+    When användaren exporterar till Word
+    Then är kartbilden i dokumentet ljus
 ```
 
 ## 5. Övriga krav

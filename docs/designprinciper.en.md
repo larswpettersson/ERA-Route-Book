@@ -121,14 +121,16 @@ The scale has four sizes and two weights. Fonts are specified by name only and a
 - **Every colour change is checked** with the skill [`penpot-color-a11y`](../.claude/skills/penpot-color-a11y/SKILL.md): contrast and distinguishability in light and dark themes, including under simulated colour blindness.
 - **Avoid red against green and red against orange** as the only difference.
 
-**Current state:** `styles.css` and the map use the variables in `src/tokens.css`, which is generated from `tokens.json`. The exceptions are the locomotive illustration and the veils behind the dialog and the waiting image. The app has only a light theme.
+**Current state:** `styles.css` and the map use the variables in `src/tokens.css`, which is generated from `tokens.json`. The exception is the veil behind the dialog.
+
+**Theme:** the switch at the far right of the title bar changes between light and dark, with a sun in the light theme and a moon in the dark. The first time, the app follows the system setting, and after that the user's choice. The background map follows the theme. The exports are always light, including the map image in Word.
 
 ### 5.2 Map symbols
 
 | Symbol | Meaning |
 |---|---|
-| Red line | The route along the track |
-| Ring, dark red outline | Operational point on the route |
+| Red line (lighter red in the dark theme) | The route along the track |
+| Ring, dark red outline (light red in the dark theme) | Operational point on the route |
 | Ring, dashed grey outline | Approximate position |
 | Yellow diamond with a cross | RINF coordinate that is not used |
 | Smaller ring, blue outline | Operational point by the track, outside ERA's chain of sections |
@@ -141,15 +143,17 @@ There is a **legend** below the map when a route is shown, and it is included in
 
 Calculated from `tokens.json`. The lowest value against the surfaces where the part is used:
 
-| Part | Token | Contrast | Requirement |
-|---|---|---|---|
-| Text | `foreground.base` | 15.1:1 | 4.5:1 |
-| Secondary text and disabled button | `foreground.muted` | 5.1:1 | 4.5:1 |
-| Error message | `error` | 12.5:1 | 4.5:1 |
-| Text on a primary button | `brand.on_primary` on `brand.primary` | 5.4:1 | 4.5:1 |
-| Borders of panels, buttons and fields | `foreground.muted` | 5.1:1 | 3:1 |
-| Focus ring | `info` | 7.9:1 | 3:1 |
-| Route line against the map's water, about `#cfcfd4` | `brand.primary` | 3.5:1 | 3:1 |
+| Part | Token | Light | Dark | Requirement |
+|---|---|---|---|---|
+| Text | `foreground.base` | 15.1:1 | 10.6:1 | 4.5:1 |
+| Secondary text and disabled button | `foreground.muted` | 5.1:1 | 7.1:1 | 4.5:1 |
+| Error message | `error` | 12.5:1 | 5.2:1 | 4.5:1 |
+| Text on a primary button | `brand.on_primary` on `brand.primary`, `brand.on_tertiary` in the dark theme | 5.4:1 | 5.6:1 | 4.5:1 |
+| Borders of panels, buttons and fields | `foreground.muted` | 5.1:1 | 7.1:1 | 3:1 |
+| Focus ring | `info` | 7.9:1 | 6.1:1 | 3:1 |
+| Route line against the map: water about `#cfcfd4` in light, land about `#414143` in dark | `brand.primary`, `brand.secondary` in the dark theme | 3.5:1 | 3.6:1 | 3:1 |
+
+In the dark theme, white text on `brand.primary` gives only 3.4:1, and the same red line 2.99:1 against the map. That is why other tokens are used there.
 
 The selected operational point is marked with a tick, bold text and a border, not only a background.
 

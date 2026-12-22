@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import type { RouteDto } from './api';
+import type { Theme } from './theme';
 
 export type LL = [number, number];
 
@@ -117,6 +118,8 @@ export class RouteMap {
   private ptLayer: L.LayerGroup;
   private nearLayer: L.LayerGroup;
   private routeLayer: L.LayerGroup;
+  private readonly tiles: Record<'Base' | 'Reference', L.TileLayer>;
+  private theme: Theme | null = null;
   private controls: L.Control[] = [];
   private run: Run | null = null;
   private lastBad = -1;
@@ -130,10 +133,11 @@ export class RouteMap {
     const bounds = L.latLngBounds([34, -25], [72, 45]);
     this.map = L.map(el, { maxBounds: bounds, maxBoundsViscosity: 1.0, minZoom: 4,
       zoomAnimation: !still, fadeAnimation: !still, markerZoomAnimation: !still, inertia: !still }).setView([50, 10], 4);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-      { maxZoom: 18, maxNativeZoom: 16, minZoom: 4, bounds, attribution: 'Tiles &copy; Esri | Routing &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, OpenRailRouting | Data: ERA RINF' }).addTo(this.map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-      { maxZoom: 18, maxNativeZoom: 16, minZoom: 4, bounds }).addTo(this.map);
+    const tiles = { maxZoom: 18, maxNativeZoom: 16, minZoom: 4, bounds };
+    this.tiles = {
+      Base: L.tileLayer('', { ...tiles, attribution: 'Tiles &copy; Esri | Routing &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, OpenRailRouting | Data: ERA RINF' }),
+      Reference: L.tileLayer('', tiles),
+    };
     this.routeLayer = L.layerGroup().addTo(this.map);
     this.ptLayer = L.layerGroup().addTo(this.map);
     this.nearLayer = L.layerGroup().addTo(this.map);
@@ -142,6 +146,20 @@ export class RouteMap {
   destroy() {
     if (this.run) this.run.cancelled = true;
     this.map.remove();
+  }
+
+  /** Switches the background map. Resolves when the new tiles are shown, or after 8 s so that a slow tile server blocks nothing. */
+  async setTheme(theme: Theme): Promise<void> {
+    if (theme === this.theme) return;
+    this.theme = theme;
+    const shade = theme === 'dark' ? 'Dark' : 'Light';
+    const loaded = Object.entries(this.tiles).map(([part, layer]) => new Promise<void>(done => {
+      layer.once('load', () => done());
+      layer.setUrl(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${shade}_Gray_${part}/MapServer/tile/{z}/{y}/{x}`);
+      layer.addTo(this.map);
+    }));
+    await Promise.race([Promise.all(loaded), sleep(8000)]);
+    await sleep(300); // Leaflet fades new tiles in for 200 ms.
   }
 
   invalidate() { this.map.invalidateSize(); }

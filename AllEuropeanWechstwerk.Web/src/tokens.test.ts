@@ -12,7 +12,7 @@ test('tokens.css is up to date with tokens.json (run "npm run tokens")', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokens-'));
   try {
     const out = path.join(dir, 'tokens.css');
-    execFileSync(process.execPath, [path.resolve(src, '../../scripts/codegen/tokens-to-css.mjs'), 'mode/light', out]);
+    execFileSync(process.execPath, [path.resolve(src, '../../scripts/codegen/tokens-to-css.mjs'), 'all', out]);
     assert.equal(fs.readFileSync(path.join(src, 'tokens.css'), 'utf8'), fs.readFileSync(out, 'utf8'));
   } finally {
     fs.rmSync(dir, { recursive: true });

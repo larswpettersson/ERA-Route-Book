@@ -3,6 +3,9 @@ import { api, type Country, type RouteDto, type Selection } from './api';
 import CountryTree from './CountryTree';
 import MapView from './MapView';
 import DetailsDialog from './DetailsDialog';
+import ThemeToggle from './ThemeToggle';
+import type { RouteMap } from './routeMap';
+import { applyTheme, initialTheme, storeTheme, type Theme } from './theme';
 
 const mmss = (s: number) => {
   const t = Math.max(0, Math.floor(s));
@@ -22,18 +25,36 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 
-// Screenshot of the map for the Word route book; the export still works without it.
-async function capture(el: HTMLElement | null): Promise<Uint8Array | null> {
-  if (!el) return null;
+const SHAPE_STYLES = ['stroke', 'stroke-width', 'stroke-dasharray', 'fill', 'fill-opacity'];
+
+// Screenshot of the map for the Word route book; the export still works without it. The document is always light.
+async function capture(el: HTMLElement | null, map: RouteMap | null, theme: Theme): Promise<Uint8Array | null> {
+  if (!el || !map) return null;
+  if (theme === 'light') return screenshot(el);
+  el.dataset.theme = 'light';
+  try {
+    await map.setTheme('light');
+    return await screenshot(el);
+  } finally {
+    delete el.dataset.theme;
+    void map.setTheme(theme);
+  }
+}
+
+async function screenshot(el: HTMLElement): Promise<Uint8Array> {
   const { toPng } = await import('html-to-image');
   // html-to-image does not copy stylesheet rules to shapes inside an SVG, so the map symbols get them inline.
-  for (const shape of el.querySelectorAll<SVGElement>('[class*="m-"]:is(path, circle, line)')) {
+  const shapes = [...el.querySelectorAll<SVGElement>('[class*="m-"]:is(path, circle, line)')];
+  for (const shape of shapes) {
     const css = getComputedStyle(shape);
-    for (const name of ['stroke', 'stroke-width', 'stroke-dasharray', 'fill', 'fill-opacity']) shape.style.setProperty(name, css.getPropertyValue(name));
+    for (const name of SHAPE_STYLES) shape.style.setProperty(name, css.getPropertyValue(name));
   }
   const url = await toPng(el, {
     cacheBust: false, skipFonts: true, backgroundColor: '#ffffff',
     filter: n => !(n instanceof Element && n.classList.contains('spin')),
+  }).finally(() => {
+    // Left in place they would keep the symbols from following the theme.
+    for (const shape of shapes) for (const name of SHAPE_STYLES) shape.style.removeProperty(name);
   });
   const bin = atob(url.slice(url.indexOf(',') + 1));
   const bytes = new Uint8Array(bin.length);
@@ -58,7 +79,10 @@ export default function App() {
   const [eta, setEta] = useState('');
   const [details, setDetails] = useState<{ uri: string; title: string } | null>(null);
   const [localFiles, setLocalFiles] = useState<string[]>([]);
+  const [theme, setTheme] = useState(initialTheme);
+  const [capturing, setCapturing] = useState(false);
   const mapEl = useRef<HTMLDivElement>(null);
+  const routeMap = useRef<RouteMap | null>(null);
   const next = useRef(0);
   const wasReady = useRef(false);
   const logBox = useRef<HTMLDivElement>(null);
@@ -140,7 +164,10 @@ export default function App() {
     log('Route book: building Word document (this can take a while)...');
     try {
       let png: Uint8Array | null = null;
-      try { png = await capture(mapEl.current); } catch (e) { log('Map capture failed: ' + (e as Error).message); }
+      setCapturing(true);
+      try { png = await capture(mapEl.current, routeMap.current, theme); }
+      catch (e) { log('Map capture failed: ' + (e as Error).message); }
+      finally { setCapturing(false); }
       const { blob, name, problem } = await api.exportWord(route.routeId, png);
       save(blob, name);
       setStatus(`Route book saved: ${name}${problem && `. ${problem} The document says so.`}`);
@@ -162,6 +189,12 @@ export default function App() {
       setStatus(`D2 route book saved: ${html.name}${problem && `. ${problem} The document says so.`}`);
     } catch (e) { setStatus('Error: the D2 export failed. ' + (e as Error).message); }
     finally { setExporting(''); }
+  }
+
+  function changeTheme(t: Theme) {
+    applyTheme(t);
+    storeTheme(t);
+    setTheme(t);
   }
 
   function showPoint(uri: string) {
@@ -186,7 +219,10 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1>All European Wechstwerk</h1>
+        <div className="title">
+          <h1>All European Wechstwerk</h1>
+          <ThemeToggle theme={theme} disabled={capturing} onChange={changeTheme} />
+        </div>
         <div className="controls">
           <dl className="choice">
             <div><dt>From</dt><dd title={label(from)}>{label(from)}</dd></div>
@@ -224,7 +260,7 @@ export default function App() {
           <CountryTree title="From" countries={countries} selected={from} onPick={setFrom} />
           <CountryTree title="To" countries={countries} selected={to} onPick={setTo} />
         </div>
-        <MapView mapRef={mapEl} route={route} drawing={drawing} onDrawing={setDrawing} onLog={log} onPointClicked={showPoint} />
+        <MapView mapRef={mapEl} routeMap={routeMap} theme={theme} route={route} drawing={drawing} onDrawing={setDrawing} onLog={log} onPointClicked={showPoint} />
         <div className="right">
           <section className="panel timeline" aria-labelledby="route-title">
             <h2 id="route-title">Route</h2>

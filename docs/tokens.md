@@ -4,7 +4,7 @@
 
 [`tokens.json`](../tokens.json) är källan till färger, typografi, radier och skuggor. Filen har två set, `mode/light` och `mode/dark`. Skripten har inga beroenden, så `npm install` behövs inte. Kör kommandona i repots rot.
 
-**Nuläge (2026-12-22):** webbappen använder färgerna i ljust tema genom `AllEuropeanWechstwerk.Web/src/tokens.css`. Filen genereras och ändras inte för hand. Ett test i appen misslyckas om den inte stämmer med `tokens.json`. Typografi, radier och skuggor används inte från tokens.
+**Nuläge (2026-12-22):** webbappen använder färgerna i båda teman genom `AllEuropeanWechstwerk.Web/src/tokens.css`. Filen genereras och ändras inte för hand. Ett test i appen misslyckas om den inte stämmer med `tokens.json`. Typografi, radier och skuggor används inte från tokens.
 
 | Kommando | Gör |
 |---|---|

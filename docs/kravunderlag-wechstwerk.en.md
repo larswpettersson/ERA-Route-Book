@@ -338,6 +338,20 @@ Feature: Accessibility
   @WW-A11Y-4 @built
   Scenario: Contrast
     Then text has at least 4.5:1 and component boundaries at least 3:1 against the background
+    And this applies in both the light and the dark theme
+
+  @WW-A11Y-5 @tested
+  Scenario: Light and dark theme
+    Given the user has not chosen a theme
+    When the app opens
+    Then the theme follows the system setting
+    And the user can change theme with a button, and the choice remains the next time
+
+  @WW-A11Y-6 @built
+  Scenario: The export is light in the dark theme
+    Given the app is shown in the dark theme
+    When the user exports to Word
+    Then the map image in the document is light
 ```
 
 ## 5. Other requirements

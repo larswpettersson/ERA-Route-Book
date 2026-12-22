@@ -121,14 +121,16 @@ Skalan har fyra storlekar och två vikter. Typsnitt anges bara med namn och bäd
 - **Varje färgändring kontrolleras** med skillen [`penpot-color-a11y`](../.claude/skills/penpot-color-a11y/SKILL.md): kontrast och särskiljbarhet i ljust och mörkt tema, även vid simulerad färgblindhet.
 - **Undvik rött mot grönt och rött mot orange** som enda skillnad.
 
-**Nuläge:** `styles.css` och kartan använder variablerna i `src/tokens.css`, som genereras ur `tokens.json`. Undantag är lokillustrationen och slöjorna bakom dialog och väntebild. Appen har bara ett ljust tema.
+**Nuläge:** `styles.css` och kartan använder variablerna i `src/tokens.css`, som genereras ur `tokens.json`. Undantaget är slöjan bakom dialogen.
+
+**Tema:** växlingsknappen längst till höger i titelraden byter mellan ljust och mörkt, med en sol i ljust läge och en måne i mörkt. Första gången följer appen systemets inställning, sedan användarens val. Kartbakgrunden följer temat. Exporterna är alltid ljusa, även kartbilden i Word.
 
 ### 5.2 Kartans tecken
 
 | Tecken | Betydelse |
 |---|---|
-| Röd linje | Vägen längs spåret |
-| Ring, mörkröd kant | Driftplats på vägen |
+| Röd linje (ljusare röd i mörkt tema) | Vägen längs spåret |
+| Ring, mörkröd kant (ljusröd i mörkt tema) | Driftplats på vägen |
 | Ring, streckad grå kant | Ungefärligt läge |
 | Gul romb med kryss | Koordinat i RINF som inte används |
 | Mindre ring, blå kant | Driftplats vid spåret, utanför ERA:s sträckkedja |
@@ -141,15 +143,17 @@ En **förklaring (legend)** finns under kartan när en väg visas och följer me
 
 Beräknat ur `tokens.json`. Lägsta värdet mot de ytor där delen används:
 
-| Del | Token | Kontrast | Krav |
-|---|---|---|---|
-| Text | `foreground.base` | 15,1:1 | 4,5:1 |
-| Sekundär text och inaktiv knapp | `foreground.muted` | 5,1:1 | 4,5:1 |
-| Felmeddelande | `error` | 12,5:1 | 4,5:1 |
-| Text på primary-knapp | `brand.on_primary` på `brand.primary` | 5,4:1 | 4,5:1 |
-| Kanter på paneler, knappar och fält | `foreground.muted` | 5,1:1 | 3:1 |
-| Fokusram | `info` | 7,9:1 | 3:1 |
-| Väglinjen mot kartans vatten, cirka `#cfcfd4` | `brand.primary` | 3,5:1 | 3:1 |
+| Del | Token | Ljust | Mörkt | Krav |
+|---|---|---|---|---|
+| Text | `foreground.base` | 15,1:1 | 10,6:1 | 4,5:1 |
+| Sekundär text och inaktiv knapp | `foreground.muted` | 5,1:1 | 7,1:1 | 4,5:1 |
+| Felmeddelande | `error` | 12,5:1 | 5,2:1 | 4,5:1 |
+| Text på primary-knapp | `brand.on_primary` på `brand.primary`, i mörkt tema `brand.on_tertiary` | 5,4:1 | 5,6:1 | 4,5:1 |
+| Kanter på paneler, knappar och fält | `foreground.muted` | 5,1:1 | 7,1:1 | 3:1 |
+| Fokusram | `info` | 7,9:1 | 6,1:1 | 3:1 |
+| Väglinjen mot kartan: vatten cirka `#cfcfd4` i ljust, land cirka `#414143` i mörkt | `brand.primary`, i mörkt tema `brand.secondary` | 3,5:1 | 3,6:1 | 3:1 |
+
+I mörkt tema ger vit text på `brand.primary` bara 3,4:1 och samma röda linje 2,99:1 mot kartan. Därför används andra tokens där.
 
 Vald driftplats markeras med bock, fet stil och kant, inte bara med bakgrund.
 

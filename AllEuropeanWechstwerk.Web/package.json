@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\" \"server/**/*.test.ts\" \"scripts/**/*.test.ts\"",
-    "tokens": "node ../scripts/codegen/tokens-to-css.mjs mode/light src/tokens.css",
+    "tokens": "node ../scripts/codegen/tokens-to-css.mjs all src/tokens.css",
     "refresh-cache": "node scripts/refresh-cache.ts"
   },
   "dependencies": {

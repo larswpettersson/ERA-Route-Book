@@ -1,5 +1,5 @@
-/* Generated from tokens.json (mode/light) */
-:root {
+/* Generated from tokens.json (mode/light, mode/dark) */
+:root, [data-theme="light"] {
   --info: #18456D;
   --success: #346E4E;
   --warning: #6D4501;
@@ -22,5 +22,30 @@
   --brand-tertiary: #870000;
   --brand-on-tertiary: #FFFFFF;
   --brand-inverted: #FF4444;
+  --brand-on-inverted: #FFFFFF;
+}
+[data-theme="dark"] {
+  --foreground-base: #FAFBFC;
+  --info: #94C7F5;
+  --warning: #EBCB7B;
+  --error: #EEA090;
+  --success: #B7FFC6;
+  --background-base: #272C34;
+  --background-elevated: #383D45;
+  --background-sunken: #191E25;
+  --background-info: #133B63;
+  --background-success: #2B5945;
+  --background-warning: #544A06;
+  --background-error: #502E24;
+  --foreground-muted: #C9D1D9;
+  --foreground-subtle: #9CA3AF;
+  --brand-primary: #FF4444;
+  --brand-primary-subtle: #3D1515;
+  --brand-on-primary: #FFFFFF;
+  --brand-secondary: #FF6666;
+  --brand-on-secondary: #FFFFFF;
+  --brand-tertiary: #FF8888;
+  --brand-on-tertiary: #0D1117;
+  --brand-inverted: #D70000;
   --brand-on-inverted: #FFFFFF;
 }

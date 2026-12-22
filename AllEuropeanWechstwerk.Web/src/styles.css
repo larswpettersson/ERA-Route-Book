@@ -3,6 +3,9 @@
   --font-sans: "Open Sans", Arial, sans-serif;
   --font-mono: ui-monospace, Consolas, "Courier New", monospace;
 }
+/* White on the red of the dark theme gives only 3.4:1, and that red gives 2.99:1 on the dark map. */
+:root, [data-theme="light"] { color-scheme: light; --primary-text: var(--brand-on-primary); --route: var(--brand-primary); }
+[data-theme="dark"] { color-scheme: dark; --primary-text: var(--brand-on-tertiary); --route: var(--brand-secondary); }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body, .leaflet-container { font: 14px/1.4 var(--font-sans); color: var(--foreground-base); }
@@ -16,7 +19,7 @@ h2 { font-size: 16px; }
 button, input { font: inherit; color: inherit; background: var(--background-elevated); border: 1px solid var(--foreground-muted); border-radius: 4px; }
 button { padding: 5px 12px; cursor: pointer; }
 button:hover:not(:disabled) { background: var(--background-sunken); }
-button.primary:not(:disabled) { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--brand-on-primary); font-weight: 700; }
+button.primary:not(:disabled) { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--primary-text); font-weight: 700; }
 button.primary:hover:not(:disabled) { background: var(--brand-secondary); }
 button:disabled { background: var(--background-sunken); color: var(--foreground-muted); border-style: dashed; cursor: not-allowed; }
 input { padding: 5px 8px; width: 100%; }
@@ -24,6 +27,12 @@ input::placeholder { color: var(--foreground-muted); opacity: 1; }
 
 .app { display: flex; flex-direction: column; height: 100%; }
 .top { padding: 8px 12px; background: var(--background-elevated); border-bottom: 1px solid var(--foreground-muted); }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.theme-toggle { position: relative; flex: none; width: 44px; height: 24px; padding: 0; background: var(--background-sunken); border-radius: 12px; }
+.theme-toggle .knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  background: var(--background-elevated); border: 1px solid var(--foreground-muted); border-radius: 50%; transition: left .15s; }
+.theme-toggle[aria-checked="true"] .knob { left: 22px; }
+.theme-toggle svg { width: 14px; height: 14px; }
 .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
 .choice { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 8px 0 0; }
 .choice div { display: flex; gap: 6px; }
@@ -69,18 +78,28 @@ input::placeholder { color: var(--foreground-muted); opacity: 1; }
 .timeline .dot::after { content: ""; position: absolute; left: 8px; top: calc(50% - 5px); width: 10px; height: 10px;
   border: 2px solid var(--error); border-radius: 50%; background: var(--background-elevated); }
 
-.mapwrap { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--background-elevated);
+.mapwrap { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--foreground-base); background: var(--background-elevated);
   border: 1px solid var(--foreground-muted); border-radius: 4px; overflow: hidden; }
 .map-area { position: relative; flex: 1; min-height: 0; }
 .map { position: absolute; inset: 0; }
 .map:focus-visible { outline-offset: -3px; }
+.leaflet-container { background: var(--background-sunken); }
+.leaflet-container a.leaflet-control-zoom-in, .leaflet-container a.leaflet-control-zoom-out { color: var(--foreground-base); background: var(--background-elevated); border-color: var(--foreground-muted); }
+.leaflet-container a.leaflet-disabled { color: var(--foreground-muted); background: var(--background-sunken); }
+.leaflet-container .leaflet-control-attribution { color: var(--foreground-base); background: var(--background-elevated); }
+.leaflet-container .leaflet-control-attribution a { color: var(--info); }
+.leaflet-tooltip { color: var(--foreground-base); background: var(--background-elevated); border-color: var(--foreground-muted); }
+.leaflet-tooltip-left::before { border-left-color: var(--background-elevated); }
+.leaflet-tooltip-right::before { border-right-color: var(--background-elevated); }
+.leaflet-tooltip-top::before { border-top-color: var(--background-elevated); }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--background-elevated); }
 .map-note { background: var(--background-elevated); padding: 6px 10px; border: 2px solid var(--warning); border-radius: 4px; max-width: 480px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0; padding: 6px 10px; font-size: 12px;
   border-top: 1px solid var(--foreground-muted); }
 .legend li { display: flex; align-items: center; gap: 6px; }
 
 /* Map symbols, shared by the map and its legend. They differ in shape as well as colour. */
-.m-route { stroke: var(--brand-primary); stroke-width: 4; fill: none; }
+.m-route { stroke: var(--route); stroke-width: 4; fill: none; }
 .m-point, .m-approx, .m-nearby { stroke-width: 2; fill: var(--background-elevated); fill-opacity: 1; }
 .m-point { stroke: var(--error); }
 .m-approx { stroke: var(--foreground-muted); stroke-dasharray: 3 3; }
@@ -101,7 +120,7 @@ input::placeholder { color: var(--foreground-muted); opacity: 1; }
 .dialog td:first-child { width: 200px; }
 
 /* Spinner overlay: head-on locomotive on a receding track; sleepers and scrub rush past. */
-.spin { position: absolute; inset: 0; z-index: 2000; background: rgb(250 251 252 / .6); display: flex; align-items: center; justify-content: center; }
+.spin { position: absolute; inset: 0; z-index: 2000; background: color-mix(in srgb, var(--background-elevated) 60%, transparent); display: flex; align-items: center; justify-content: center; }
 .spin .card { width: min(420px, 100%); padding: 14px 16px 12px; background: var(--background-elevated); border: 1px solid var(--foreground-muted);
   border-radius: 4px; text-align: center; }
 .spin .scene { overflow: hidden; margin-bottom: 6px; line-height: 0; }

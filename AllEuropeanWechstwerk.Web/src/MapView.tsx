@@ -3,10 +3,14 @@ import { RouteMap } from './routeMap';
 import type { RouteDto } from './api';
 import MapLegend from './MapLegend';
 import Spinner from './Spinner';
+import type { Theme } from './theme';
 
 interface Props {
   /** The element wrapping the map, so it can be captured for the Word route book. */
-  mapRef?: RefObject<HTMLDivElement | null>;
+  mapRef: RefObject<HTMLDivElement | null>;
+  /** Set to the map while it exists. */
+  routeMap: RefObject<RouteMap | null>;
+  theme: Theme;
   route: RouteDto | null;
   drawing: boolean;
   onDrawing(busy: boolean): void;
@@ -15,9 +19,8 @@ interface Props {
 }
 
 // Leaflet map; the drawing logic lives in routeMap.ts.
-export default function MapView({ mapRef, route, drawing, onDrawing, onLog, onPointClicked }: Props) {
+export default function MapView({ mapRef, routeMap: map, theme, route, drawing, onDrawing, onLog, onPointClicked }: Props) {
   const el = useRef<HTMLDivElement>(null);
-  const map = useRef<RouteMap | null>(null);
   const handlers = useRef({ onDrawing, onLog, onPointClicked });
   handlers.current = { onDrawing, onLog, onPointClicked };
 
@@ -33,6 +36,7 @@ export default function MapView({ mapRef, route, drawing, onDrawing, onLog, onPo
     return () => { ro.disconnect(); m.destroy(); map.current = null; };
   }, []);
 
+  useEffect(() => { void map.current?.setTheme(theme); }, [theme]);
   useEffect(() => { void map.current?.draw(route); }, [route]);
 
   return (

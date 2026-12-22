@@ -4,7 +4,7 @@
 
 [`tokens.json`](../tokens.json) is the source of colours, typography, radii and shadows. The file has two sets, `mode/light` and `mode/dark`. The scripts have no dependencies, so `npm install` is not needed. Run the commands in the root of the repo.
 
-**Current state (2026-12-22):** the web app uses the light theme colours through `AllEuropeanWechstwerk.Web/src/tokens.css`. The file is generated and is not edited by hand. A test in the app fails if it does not match `tokens.json`. Typography, radii and shadows are not used from tokens.
+**Current state (2026-12-22):** the web app uses the colours of both themes through `AllEuropeanWechstwerk.Web/src/tokens.css`. The file is generated and is not edited by hand. A test in the app fails if it does not match `tokens.json`. Typography, radii and shadows are not used from tokens.
 
 | Command | Does |
 |---|---|
