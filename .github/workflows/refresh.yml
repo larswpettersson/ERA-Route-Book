@@ -46,3 +46,9 @@ jobs:
           git commit -m "Refresh ERA RINF cache"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # Pushes made with GITHUB_TOKEN do not trigger other workflows, so deploy from here.
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
