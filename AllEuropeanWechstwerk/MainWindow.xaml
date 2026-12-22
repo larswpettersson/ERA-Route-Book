@@ -1,0 +1,160 @@
+<Window x:Class="AllEuropeanWechstwerk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="All European Wechstwerk - Shortest rail route" Height="700" Width="1100">
+    <Window.Resources>
+        <!-- Subtle grow on hover and press for all buttons -->
+        <Style TargetType="Button">
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <EventSetter Event="Loaded" Handler="Button_Loaded"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.04" Duration="0:0:0.12"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.04" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.12"/>
+                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.85"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="From:" FontWeight="Bold" Margin="0,0,4,0"/>
+                <TextBlock x:Name="FromText" Text="(none)" Width="260" Margin="0,0,12,0"/>
+                <TextBlock Text="To:" FontWeight="Bold" Margin="0,0,4,0"/>
+                <TextBlock x:Name="ToText" Text="(none)" Width="260" Margin="0,0,12,0"/>
+                <Button x:Name="SearchButton" Content="Find shortest route" Padding="12,2" Margin="0,0,8,0"
+                        Click="SearchButton_Click" IsEnabled="False"/>
+                <Button x:Name="ExportButton" Content="Export Route Book (Word)" Padding="12,2" Margin="0,0,8,0"
+                        Click="ExportButton_Click" IsEnabled="False"/>
+                <Button x:Name="ExportD2Button" Content="Export D2 Route Book (JSON + HTML)" Padding="12,2" Margin="0,0,8,0"
+                        Click="ExportD2Button_Click" IsEnabled="False"/>
+                <Button x:Name="RefreshButton" Content="Refresh from ERA" Padding="12,2"
+                        Click="RefreshButton_Click" IsEnabled="False"/>
+            </StackPanel>
+        </StackPanel>
+        <Grid DockPanel.Dock="Left" Width="280">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <GroupBox Header="From (country &gt; point)" Grid.Row="0" Margin="4">
+                <TreeView x:Name="FromTree"/>
+            </GroupBox>
+            <GroupBox Header="To (country &gt; point)" Grid.Row="1" Margin="4">
+                <TreeView x:Name="ToTree"/>
+            </GroupBox>
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Margin="8">
+            <ProgressBar x:Name="Progress" Height="16" Minimum="0" Maximum="100" Visibility="Collapsed"/>
+            <TextBlock x:Name="EtaText" Margin="0,2,0,4"/>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Grid DockPanel.Dock="Right" Width="380">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <GroupBox Header="Log" Grid.Row="0" Margin="4">
+                <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11"
+                         VerticalScrollBarVisibility="Auto"/>
+            </GroupBox>
+            <GroupBox Header="Route: operational points and track" Grid.Row="1" Margin="4">
+                <ListBox x:Name="Timeline" HorizontalContentAlignment="Stretch" BorderThickness="0"
+                         SelectionChanged="Timeline_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Focusable" Value="False"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid MinHeight="34" Background="Transparent" ToolTip="{Binding Tip}"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform X="0"/>
+                                </Grid.RenderTransform>
+                                <Grid.Triggers>
+                                    <!-- Slide and fade in when the route appears -->
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.X" From="24" To="0" Duration="0:0:0.3">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut"/>
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Grid.Triggers>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.Column="0" Width="2" Fill="Firebrick" HorizontalAlignment="Center"/>
+                                <Ellipse Grid.Column="0" Width="10" Height="10" Fill="White" Stroke="Firebrick"
+                                         StrokeThickness="2" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock FontSize="11" Foreground="DimGray">
+                                        <Run Text="{Binding Track, Mode=OneWay}"/>
+                                        <Run Text="  |  "/>
+                                        <Run Text="{Binding Km, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </GroupBox>
+            <Popup x:Name="DetailsPopup" Placement="Left" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                <Border Background="White" BorderBrush="Gray" BorderThickness="1" Padding="6" Width="560" Height="440">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <TextBlock x:Name="DetailsTitle" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <TextBlock x:Name="DetailsInfo" DockPanel.Dock="Top" FontSize="11" Foreground="DimGray" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <DataGrid x:Name="DetailsGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  CanUserAddRows="False" GridLinesVisibility="Horizontal" FontSize="11">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Property" Binding="{Binding Property}" Width="180"/>
+                                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </Popup>
+        </Grid>
+        <wv2:WebView2 x:Name="MapView"/>
+    </DockPanel>
+</Window>

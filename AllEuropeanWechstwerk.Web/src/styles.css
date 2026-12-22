@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; font: 13px "Segoe UI", sans-serif; color: #222; }
+button { padding: 3px 12px; margin-right: 8px; cursor: pointer; transition: transform .12s; }
+button:hover:not(:disabled) { transform: scale(1.04); }
+button:active:not(:disabled) { opacity: .85; }
+
+.app { display: flex; flex-direction: column; height: 100%; animation: fade .35s; }
+@keyframes fade { from { opacity: 0; } }
+.top { padding: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.top .who { display: inline-block; width: 190px; margin: 0 12px 0 4px; }
+.main { flex: 1; display: flex; min-height: 0; }
+.left { width: 280px; display: flex; flex-direction: column; }
+.right { width: 380px; display: flex; flex-direction: column; }
+.group { flex: 1; min-height: 0; margin: 4px; border: 1px solid #bbb; overflow: auto; padding: 4px; }
+.group legend { padding: 0 4px; }
+.bottom { padding: 8px; }
+.bottom progress { width: 100%; height: 16px; }
+
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree .country { cursor: pointer; padding: 1px 2px; user-select: none; }
+.tree .country:hover, .tree .points li:hover { background: #e8f0fb; }
+.tree .points { padding-left: 18px; }
+.tree .points li { cursor: pointer; padding: 1px 2px; }
+.tree .points li.sel { background: #cfe0f7; }
+.hint { color: dimgray; font-size: 11px; margin: 2px 0 4px; }
+
+.logtext { font: 11px Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+
+.timeline .tl { display: flex; align-items: center; min-height: 34px; cursor: pointer; animation: slide .3s ease-out; }
+.timeline .tl:hover { background: #f0f4fa; }
+@keyframes slide { from { opacity: 0; transform: translateX(24px); } }
+.timeline .dot { width: 24px; align-self: stretch; position: relative; flex: none; }
+.timeline .dot::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: firebrick; }
+.timeline .dot::after { content: ""; position: absolute; left: 7px; top: calc(50% - 5px); width: 10px; height: 10px;
+  border: 2px solid firebrick; border-radius: 50%; background: #fff; box-sizing: border-box; }
+.tl-name { font-weight: 600; }
+.tl-sub { font-size: 11px; color: dimgray; }
+
+.mapwrap { position: relative; flex: 1; min-width: 0; }
+.map { position: absolute; inset: 0; }
+
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; z-index: 3000; }
+.dialog { background: #fff; border: 1px solid gray; padding: 8px; width: 600px; height: 460px; display: flex; flex-direction: column; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.dlg-head button { margin: 0; }
+.dlg-body { flex: 1; overflow: auto; }
+.dlg-body table { border-collapse: collapse; width: 100%; font-size: 11px; }
+.dlg-body th { text-align: left; position: sticky; top: 0; background: #f3f3f3; }
+.dlg-body th, .dlg-body td { border-bottom: 1px solid #ddd; padding: 2px 6px; vertical-align: top; }
+.dlg-body td:first-child { width: 180px; }
+
+/* Spinner overlay: head-on locomotive on a receding track; sleepers and scrub rush past. */
+.spin { position: absolute; inset: 0; z-index: 2000; background: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; }
+.spin .card { width: 420px; padding: 14px 16px 12px; background: #fff; border: 1px solid #222; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35); font: 14px sans-serif; color: #222; text-align: center; }
+.spin .scene { overflow: hidden; margin-bottom: 6px; line-height: 0; }
+.spin .sl, .spin .tf { animation: run 1.6s linear infinite; opacity: 0; }
+.spin .tf { animation-duration: 3.2s; }
+@keyframes run {
+  0% { opacity: 0; transform: translate(calc(200px + 1px*var(--k)*var(--s)*0), 112px) scale(.04); }
+  10% { opacity: 1; transform: translate(calc(200px + 1px*var(--k)*var(--s)*.01), 112.8px) scale(.04); }
+  20% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.04), 115.1px) scale(.06); }
+  30% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.09), 119px) scale(.09); }
+  40% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.16), 124.5px) scale(.16); }
+  50% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.25), 131.5px) scale(.25); }
+  60% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.36), 140px) scale(.36); }
+  70% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.49), 150px) scale(.49); }
+  80% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.64), 162px) scale(.64); }
+  90% { transform: translate(calc(200px + 1px*var(--k)*var(--s)*.81), 175px) scale(.81); }
+  100% { opacity: 1; transform: translate(calc(200px + 1px*var(--k)*var(--s)), 190px) scale(1); }
+}
+.spin .sl { --k: 0; --s: 0; }
+@keyframes sway { from { transform: translate(-.4px, 0); } to { transform: translate(.4px, .4px); } }
+.spin .loco { animation: sway .18s ease-in-out infinite alternate; }
+@keyframes lamp { 50% { opacity: .45; } }
+.spin .lamp { animation: lamp 1.2s ease-in-out infinite; }
+
+.end-pin { width:18px; height:18px; border-radius:50%; background:#1f6feb; border:3px solid #fff; box-shadow:0 0 4px rgba(0,0,0,.6); box-sizing:border-box; }
