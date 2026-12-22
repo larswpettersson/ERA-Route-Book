@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     /// <summary>
     /// Interaction logic for App.xaml

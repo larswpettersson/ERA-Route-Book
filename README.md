@@ -10,9 +10,9 @@ exports. Runs entirely in the browser.
 
 | Folder | What it is |
 | --- | --- |
-| `AllEuropeanWechstwerk.Web/` | The static web app (Vite + React + TypeScript), published to GitHub Pages. See its [README](AllEuropeanWechstwerk.Web/README.md). |
-| `AllEuropeanWechstwerk/` | The original Windows desktop app (WPF, .NET). `Data/` holds the RINF cache shared by both apps. |
-| `docs/` | [Design principles](docs/designprinciper.en.md), [requirements](docs/kravunderlag-wechstwerk.en.md) and [token workflow](docs/tokens.en.md). Every document is in English (`*.en.md`) and Swedish (`*.md`). |
+| `AllEuropeanWechselwerk.Web/` | The static web app (Vite + React + TypeScript), published to GitHub Pages. See its [README](AllEuropeanWechselwerk.Web/README.md). |
+| `AllEuropeanWechselwerk/` | The original Windows desktop app (WPF, .NET). `Data/` holds the RINF cache shared by both apps. |
+| `docs/` | [Design principles](docs/designprinciper.en.md), [requirements](docs/kravunderlag-wechselwerk.en.md) and [token workflow](docs/tokens.en.md). Every document is in English (`*.en.md`) and Swedish (`*.md`). |
 | `tokens.json`, `scripts/` | Design tokens, and scripts that validate them, generate CSS and sync them with Penpot. |
 | `.claude/skills/` | Agent skills that check token colours for WCAG contrast and colour blindness, and keep `docs/` in Swedish and English. |
 | `RouteBook_Template_D2.md` | Route book template aligned to TSI OPE Appendix D2 and RINF. |
@@ -20,7 +20,7 @@ exports. Runs entirely in the browser.
 
 ## Quick start
 
-    cd AllEuropeanWechstwerk.Web
+    cd AllEuropeanWechselwerk.Web
     npm install
     npm run dev          # http://localhost:5173
 

@@ -2,7 +2,7 @@
   "name": "era-route-book-tokens",
   "version": "1.0.0",
   "private": true,
-  "description": "Design tokens and Penpot sync tooling for All European Wechstwerk",
+  "description": "Design tokens and Penpot sync tooling for All European Wechselwerk",
   "type": "module",
   "scripts": {
     "validate": "node scripts/build/validate-json.mjs",

@@ -14,7 +14,7 @@ const RDFS_LABEL = '<http://www.w3.org/2000/01/rdf-schema#label>';
 export const shorten = (uri: string) => (uri.startsWith(OP_URI_PREFIX) ? uri.slice(OP_URI_PREFIX.length) : uri);
 export const expand = (id: string) => (id.includes('://') ? id : OP_URI_PREFIX + id);
 
-/** Cache file formats, shared with the WPF app (AllEuropeanWechstwerk/Data). */
+/** Cache file formats, shared with the WPF app (AllEuropeanWechselwerk/Data). */
 export interface DestinationDto { n: string; u: string[] }
 export interface BorderDto { op: string; ref: string }
 export type DestinationsFile = Record<string, DestinationDto[]>;

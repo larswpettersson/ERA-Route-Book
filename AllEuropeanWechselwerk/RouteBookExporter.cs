@@ -13,7 +13,7 @@ using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using A = DocumentFormat.OpenXml.Drawing;
 using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     // Builds a Word "route book" draft from ERA RINF data for the calculated route.
     public static class RouteBookExporter

@@ -1,7 +1,7 @@
-﻿<Application x:Class="AllEuropeanWechstwerk.App"
+﻿<Application x:Class="AllEuropeanWechselwerk.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:AllEuropeanWechstwerk"
+             xmlns:local="clr-namespace:AllEuropeanWechselwerk"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
          

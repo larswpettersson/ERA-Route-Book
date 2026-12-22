@@ -1,4 +1,4 @@
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     // Builds the D2-structured route book model from RINF data for a calculated route.
     public static class RouteBookBuilder

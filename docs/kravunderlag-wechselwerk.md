@@ -1,10 +1,10 @@
-# All European Wechstwerk – sammanfattning och kravunderlag
+# All European Wechselwerk – sammanfattning och kravunderlag
 
-[English version](kravunderlag-wechstwerk.en.md)
+[English version](kravunderlag-wechselwerk.en.md)
 
 **Status:** första utkast (2026-12-22), framtaget ur den befintliga koden. Kraven är inte granskade. Principerna bakom dem står i [designprinciper.md](designprinciper.md).
 
-All European Wechstwerk hittar den kortaste järnvägsvägen mellan två driftplatser i ERA:s öppna infrastrukturregister (RINF). Den visar vägen på karta och tidslinje och exporterar utkast till route book.
+All European Wechselwerk hittar den kortaste järnvägsvägen mellan två driftplatser i ERA:s öppna infrastrukturregister (RINF). Den visar vägen på karta och tidslinje och exporterar utkast till route book.
 
 ## 1. Modellsyn och avgränsning
 
@@ -32,7 +32,7 @@ Rollerna är antaganden som ska bekräftas (avsnitt 7).
 ## 3. Beslut i nuvarande lösning
 
 1. **Statisk webbapp.** Allt körs i webbläsaren och publiceras på GitHub Pages. Ingen inloggning och ingen egen server.
-2. **Publicerad cache.** RINF-data ligger som JSON i `AllEuropeanWechstwerk/Data` och delas med WPF-appen. Ett GitHub Actions-flöde uppdaterar den varje vecka.
+2. **Publicerad cache.** RINF-data ligger som JSON i `AllEuropeanWechselwerk/Data` och delas med WPF-appen. Ett GitHub Actions-flöde uppdaterar den varje vecka.
 3. **Egen uppdatering i webbläsaren.** *Refresh from ERA* sparar i webbläsaren (IndexedDB) på den publicerade sidan. *Use published cache* går tillbaka.
 4. **Gränsövergångar.** Driftplatser som delar referensgränspunkt länkas med avståndet noll, så att en väg kan gå mellan länder.
 5. **Samma namn i samma land är ett val.** Sökningen använder den av driftplatserna som ger kortast väg.

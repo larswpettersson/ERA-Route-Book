@@ -1,9 +1,9 @@
 {
-  "name": "all-european-wechstwerk-web",
+  "name": "all-european-wechselwerk-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "All European Wechstwerk: shortest rail route and TSI OPE D2 route book from the ERA RINF Knowledge Graph, as a static web app.",
+  "description": "All European Wechselwerk: shortest rail route and TSI OPE D2 route book from the ERA RINF Knowledge Graph, as a static web app.",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",

@@ -7,7 +7,7 @@ using System.Security.Authentication;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     /// <summary>A named place (station/stop) that may consist of several operational points in the graph.</summary>
     public class Destination

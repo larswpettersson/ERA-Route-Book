@@ -1,8 +1,8 @@
-<Window x:Class="AllEuropeanWechstwerk.MainWindow"
+<Window x:Class="AllEuropeanWechselwerk.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="All European Wechstwerk - Shortest rail route" Height="700" Width="1100">
+        Title="All European Wechselwerk - Shortest rail route" Height="700" Width="1100">
     <Window.Resources>
         <!-- Subtle grow on hover and press for all buttons -->
         <Style TargetType="Button">

@@ -4,14 +4,14 @@
 
 [`tokens.json`](../tokens.json) is the source of colours, typography, radii and shadows. The file has two sets, `mode/light` and `mode/dark`. The scripts have no dependencies, so `npm install` is not needed. Run the commands in the root of the repo.
 
-**Current state (2026-12-22):** the web app uses the colours of both themes through `AllEuropeanWechstwerk.Web/src/tokens.css`. The file is generated and is not edited by hand. A test in the app fails if it does not match `tokens.json`. Typography, radii and shadows are not used from tokens.
+**Current state (2026-12-22):** the web app uses the colours of both themes through `AllEuropeanWechselwerk.Web/src/tokens.css`. The file is generated and is not edited by hand. A test in the app fails if it does not match `tokens.json`. Typography, radii and shadows are not used from tokens.
 
 | Command | Does |
 |---|---|
 | `npm run validate` | Checks that `tokens.json` has the right structure |
 | `npm run build:css` | Writes the colours as CSS variables to `dist/tokens-mode-light.css` |
 | `npm run build:css -- mode/dark` | The same for the dark theme |
-| `npm run tokens` in `AllEuropeanWechstwerk.Web/` | Writes the app's `src/tokens.css` |
+| `npm run tokens` in `AllEuropeanWechselwerk.Web/` | Writes the app's `src/tokens.css` |
 | `npm run build:penpot` | Writes `scripts/penpot/generated/import-payload.js` |
 | `npm run build` | The three steps above, with the light theme |
 | `node .claude/skills/penpot-color-a11y/check-colors.mjs` | Checks contrast and colour blindness; exit code 1 if a rule is broken |
@@ -20,7 +20,7 @@ The workflow `validate-tokens.yml` runs `validate` and `build:penpot` when token
 
 ## Change in git
 
-1. Change `tokens.json` and run `npm run tokens` in `AllEuropeanWechstwerk.Web/`. Commit `src/tokens.css` together with the other files.
+1. Change `tokens.json` and run `npm run tokens` in `AllEuropeanWechselwerk.Web/`. Commit `src/tokens.css` together with the other files.
 2. Run the colour check and `npm run build`.
 3. Commit `tokens.json` and `import-payload.js` together.
 4. Connect the Penpot file through MCP. Paste `import-payload.js` and `import-from-json.js` into `execute_code`.

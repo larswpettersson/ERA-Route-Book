@@ -8,7 +8,7 @@ import { SparqlClient } from './sparql.ts';
 import { pairKey } from './util.ts';
 import type { PathPoint } from './types.ts';
 
-const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../AllEuropeanWechstwerk/Data');
+const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../AllEuropeanWechselwerk/Data');
 
 type Responder = (query: string) => Record<string, string>[] | null;
 

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     public record D2Value(string Row, string Property, string Label, string Value, string Source);
 

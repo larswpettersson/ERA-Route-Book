@@ -1,8 +1,8 @@
-# Design principles: All European Wechstwerk
+# Design principles: All European Wechselwerk
 
 [Svensk version](designprinciper.md)
 
-Design decisions for the web app in [`AllEuropeanWechstwerk.Web/`](../AllEuropeanWechstwerk.Web/README.md) and for the route books it exports. The document describes what the app is for, how it should look and behave, and why. The requirements are in [kravunderlag-wechstwerk.en.md](kravunderlag-wechstwerk.en.md).
+Design decisions for the web app in [`AllEuropeanWechselwerk.Web/`](../AllEuropeanWechselwerk.Web/README.md) and for the route books it exports. The document describes what the app is for, how it should look and behave, and why. The requirements are in [kravunderlag-wechselwerk.en.md](kravunderlag-wechselwerk.en.md).
 
 *Current state* describes the code on 2026-12-22. All other rules are direction for future work.
 

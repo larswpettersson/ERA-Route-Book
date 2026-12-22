@@ -1,6 +1,6 @@
-# React version of All European Wechstwerk
+# React version of All European Wechselwerk
 
-A static web app (Vite + React + TypeScript) that does the same job as the WPF app in `../AllEuropeanWechstwerk`.
+A static web app (Vite + React + TypeScript) that does the same job as the WPF app in `../AllEuropeanWechselwerk`.
 It finds the shortest rail route between two operational points in the ERA Knowledge Graph (RINF), shows it on a
 map and a timeline, and exports a Route Book (Word) and a D2 route book (JSON + HTML).
 
@@ -13,7 +13,7 @@ There is no backend. Everything runs in the browser, so the app can be hosted on
   kept in IndexedDB.
 - `src/routeMap.ts` – the Leaflet map logic (geocoding, rail routing, point placement).
 - `src/tokens.css` – colours generated from `../tokens.json` with `npm run tokens`; do not edit by hand.
-- `server/devServer.ts` – dev/preview only: serves `/data` from `../AllEuropeanWechstwerk/Data` and proxies `/sparql`.
+- `server/devServer.ts` – dev/preview only: serves `/data` from `../AllEuropeanWechselwerk/Data` and proxies `/sparql`.
 - `scripts/refresh-cache.ts` – refreshes the RINF cache from ERA (used by GitHub Actions).
 
 ## Run
@@ -30,11 +30,11 @@ Requires Node.js 22.18 or later. No .NET is needed.
 | `npm test` | Unit tests (Node's built-in test runner) |
 | `npm run tokens` | Regenerates `src/tokens.css` after a change in `../tokens.json` |
 | `npm run typecheck` | TypeScript check |
-| `npm run refresh-cache` | Fetches everything from ERA again and writes `../AllEuropeanWechstwerk/Data` |
+| `npm run refresh-cache` | Fetches everything from ERA again and writes `../AllEuropeanWechselwerk/Data` |
 
 ## Data and refresh
 
-The RINF cache (`../AllEuropeanWechstwerk/Data`, about 12 MB of JSON) is shared with the WPF app and is published
+The RINF cache (`../AllEuropeanWechselwerk/Data`, about 12 MB of JSON) is shared with the WPF app and is published
 with the site, so routes and the map work without any SPARQL call. There are two ways to refresh it:
 
 - **GitHub Actions** (`.github/workflows/refresh.yml`): runs weekly or manually. It commits a changed cache and
@@ -50,7 +50,7 @@ so; use the Actions refresh instead.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `ERA_DATA_DIR` | `../AllEuropeanWechstwerk/Data` | Cache folder for dev/preview, the build and `refresh-cache` |
+| `ERA_DATA_DIR` | `../AllEuropeanWechselwerk/Data` | Cache folder for dev/preview, the build and `refresh-cache` |
 | `ERA_SPARQL_ENDPOINT` | `https://rinf.data.era.europa.eu/api/v1/sparql/rinf` | ERA endpoint for the `/sparql` proxy and `refresh-cache` |
 | `HTTPS_PROXY` / `HTTP_PROXY` | – | Corporate proxy for the `/sparql` proxy and `refresh-cache` |
 | `VITE_SPARQL_URL` | `/sparql` in dev, the ERA endpoint in builds | SPARQL URL the browser calls |

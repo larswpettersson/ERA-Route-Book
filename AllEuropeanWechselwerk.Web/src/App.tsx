@@ -220,7 +220,7 @@ export default function App() {
     <div className="app">
       <header className="top">
         <div className="title">
-          <h1>All European Wechstwerk</h1>
+          <h1>All European Wechselwerk</h1>
           <ThemeToggle theme={theme} disabled={capturing} onChange={changeTheme} />
         </div>
         <div className="controls">

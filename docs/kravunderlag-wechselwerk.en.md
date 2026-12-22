@@ -1,10 +1,10 @@
-# All European Wechstwerk – summary and requirements
+# All European Wechselwerk – summary and requirements
 
-[Svensk version](kravunderlag-wechstwerk.md)
+[Svensk version](kravunderlag-wechselwerk.md)
 
 **Status:** first draft (2026-12-22), derived from the existing code. The requirements have not been reviewed. The principles behind them are in [designprinciper.en.md](designprinciper.en.md).
 
-All European Wechstwerk finds the shortest rail route between two operational points in ERA's open register of infrastructure (RINF). It shows the route on a map and a timeline and exports draft route books.
+All European Wechselwerk finds the shortest rail route between two operational points in ERA's open register of infrastructure (RINF). It shows the route on a map and a timeline and exports draft route books.
 
 ## 1. Model and scope
 
@@ -32,7 +32,7 @@ The roles are assumptions to be confirmed (section 7).
 ## 3. Decisions in the current solution
 
 1. **Static web app.** Everything runs in the browser and is published on GitHub Pages. No login and no server of its own.
-2. **Published cache.** RINF data is stored as JSON in `AllEuropeanWechstwerk/Data` and shared with the WPF app. A GitHub Actions workflow refreshes it every week.
+2. **Published cache.** RINF data is stored as JSON in `AllEuropeanWechselwerk/Data` and shared with the WPF app. A GitHub Actions workflow refreshes it every week.
 3. **Own refresh in the browser.** *Refresh from ERA* saves in the browser (IndexedDB) on the published site. *Use published cache* goes back.
 4. **Border crossings.** Operational points that share a reference border point are linked at distance zero, so that a route can run between countries.
 5. **The same name in the same country is one choice.** The search uses the operational point that gives the shortest route.

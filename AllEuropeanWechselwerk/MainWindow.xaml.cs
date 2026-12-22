@@ -9,7 +9,7 @@ using System.Windows.Data;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     public partial class MainWindow : Window
     {
@@ -509,7 +509,7 @@ async function geocodeMissing(line){
     var p=allpts[i];
     if(p[0]!=null) continue;
     var g=guessOf?guessOf(p):[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2];
-    var key='wechstwerkgeo3|'+nameKey(p[2])+'|'+g[0].toFixed(1)+','+g[1].toFixed(1), res=null, cached=false;
+    var key='wechselwerkgeo3|'+nameKey(p[2])+'|'+g[0].toFixed(1)+','+g[1].toFixed(1), res=null, cached=false;
     try{var cv=localStorage.getItem(key); if(cv!==null){cached=true; res=JSON.parse(cv);}}catch(e){}
     if(!cached){
       var base=nameKey(p[2]), variants=[p[2],base+' station',base], reached=false;
@@ -815,8 +815,8 @@ function placePoints(line){
             MapView.CoreWebView2.Navigate($"https://{MapHost}/map.html?t={DateTime.Now.Ticks}");
         }
 
-        private const string MapHost = "allwechstwerk.local";
-        private readonly string _mapFolder = Path.Combine(Path.GetTempPath(), "AllEuropeanWechstwerkMap");
+        private const string MapHost = "allwechselwerk.local";
+        private readonly string _mapFolder = Path.Combine(Path.GetTempPath(), "AllEuropeanWechselwerkMap");
 
         // ERA uses ISO 3166 alpha-3 country codes; Nominatim wants alpha-2.
         private static string ToIso2(string alpha3) => CountryTree.FindRegion(alpha3)?.TwoLetterISORegionName ?? alpha3;

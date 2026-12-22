@@ -21,28 +21,28 @@ jobs:
       changed: ${{ steps.commit.outputs.changed }}
     defaults:
       run:
-        working-directory: AllEuropeanWechstwerk.Web
+        working-directory: AllEuropeanWechselwerk.Web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: AllEuropeanWechstwerk.Web/package-lock.json
+          cache-dependency-path: AllEuropeanWechselwerk.Web/package-lock.json
       - run: npm ci
       - run: npm run refresh-cache
         timeout-minutes: 60
       - id: commit
         working-directory: .
         run: |
-          if git diff --quiet -- AllEuropeanWechstwerk/Data; then
+          if git diff --quiet -- AllEuropeanWechselwerk/Data; then
             echo "No changes in the ERA cache."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AllEuropeanWechstwerk/Data
+          git add AllEuropeanWechselwerk/Data
           git commit -m "Refresh ERA RINF cache"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

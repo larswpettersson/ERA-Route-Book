@@ -1,4 +1,4 @@
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     // Where in the RINF graph a D2 property is found.
     public enum D2Level { Point, Section, Element }

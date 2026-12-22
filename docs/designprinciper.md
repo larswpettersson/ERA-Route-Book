@@ -1,8 +1,8 @@
-# Designprinciper: All European Wechstwerk
+# Designprinciper: All European Wechselwerk
 
 [English version](designprinciper.en.md)
 
-Designbeslut för webbappen i [`AllEuropeanWechstwerk.Web/`](../AllEuropeanWechstwerk.Web/README.md) och för de route books den exporterar. Dokumentet beskriver vad appen är till för, hur den ska se ut och bete sig, och varför. Kraven står i [kravunderlag-wechstwerk.md](kravunderlag-wechstwerk.md).
+Designbeslut för webbappen i [`AllEuropeanWechselwerk.Web/`](../AllEuropeanWechselwerk.Web/README.md) och för de route books den exporterar. Dokumentet beskriver vad appen är till för, hur den ska se ut och bete sig, och varför. Kraven står i [kravunderlag-wechselwerk.md](kravunderlag-wechselwerk.md).
 
 *Nuläge* beskriver koden 2026-12-22. Övriga regler är riktning för kommande arbete.
 

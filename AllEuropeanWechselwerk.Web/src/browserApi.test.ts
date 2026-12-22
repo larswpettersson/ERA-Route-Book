@@ -7,7 +7,7 @@ import { EraService, httpStore } from './lib/era.ts';
 import { SparqlClient } from './lib/sparql.ts';
 import { BrowserApi, explain } from './browserApi.ts';
 
-const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../AllEuropeanWechstwerk/Data');
+const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../AllEuropeanWechselwerk/Data');
 
 /** Published cache served from disk; ERA is unreachable, as on a static site without CORS. */
 function offlineApi() {

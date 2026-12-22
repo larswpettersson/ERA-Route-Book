@@ -1,4 +1,4 @@
-// Refreshes the RINF JSON cache (../AllEuropeanWechstwerk/Data) from the ERA Knowledge Graph.
+// Refreshes the RINF JSON cache (../AllEuropeanWechselwerk/Data) from the ERA Knowledge Graph.
 // Used by the "Refresh ERA cache" GitHub Actions workflow; also runs locally: npm run refresh-cache
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -42,7 +42,7 @@ export async function refreshCache({ dataDir, endpoint, fetchFn, log = console.l
 
 async function main() {
   const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const dataDir = path.resolve(webDir, process.env.ERA_DATA_DIR ?? '../AllEuropeanWechstwerk/Data');
+  const dataDir = path.resolve(webDir, process.env.ERA_DATA_DIR ?? '../AllEuropeanWechselwerk/Data');
   const endpoint = process.env.ERA_SPARQL_ENDPOINT ?? 'https://rinf.data.era.europa.eu/api/v1/sparql/rinf';
   let fetchFn: typeof fetch | undefined;
   if (process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.https_proxy || process.env.http_proxy) {

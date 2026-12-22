@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark';
 
-const KEY = 'wechstwerk-theme';
+const KEY = 'wechselwerk-theme';
 
 /** The user's own choice wins over the system setting. */
 export const pickTheme = (stored: string | null, prefersDark: boolean): Theme =>

@@ -3,7 +3,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 
-namespace AllEuropeanWechstwerk
+namespace AllEuropeanWechselwerk
 {
     // Writes the route book model as JSON and as a print-ready HTML page (use "Print to PDF" for PDF).
     public static class RouteBookWriter

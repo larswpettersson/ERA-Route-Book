@@ -247,7 +247,7 @@ export class RouteMap {
       if (run.cancelled) return;
       if (p.lat != null) continue;
       const g = run.guessOf ? run.guessOf(p) : [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2] as LL;
-      const key = 'wechstwerkgeo3|' + nameKey(p.name) + '|' + g[0].toFixed(1) + ',' + g[1].toFixed(1);
+      const key = 'wechselwerkgeo3|' + nameKey(p.name) + '|' + g[0].toFixed(1) + ',' + g[1].toFixed(1);
       let res: LL | null = null, cached = false;
       try {
         const cv = localStorage.getItem(key);

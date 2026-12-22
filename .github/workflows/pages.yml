@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AllEuropeanWechstwerk.Web
+        working-directory: AllEuropeanWechselwerk.Web
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,13 +29,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: AllEuropeanWechstwerk.Web/package-lock.json
+          cache-dependency-path: AllEuropeanWechselwerk.Web/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: AllEuropeanWechstwerk.Web/dist
+          path: AllEuropeanWechselwerk.Web/dist
 
   deploy:
     needs: build
