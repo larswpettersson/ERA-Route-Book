@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRouteBook, routeBookHtml, routeBookJson, type RouteBookSource } from './routeBook.ts';
+import { buildRouteBook, describeFailures, routeBookHtml, routeBookJson, type RouteBookSource } from './routeBook.ts';
 import type { Destination, PathPoint } from './types.ts';
 
 const from: Destination = { name: 'A <stad>', country: 'SWE', uris: ['a'] };
@@ -49,6 +49,7 @@ test('builds the D2 route book with coverage and the WPF-compatible JSON shape',
   assert.deepEqual([cov('opName').Found, cov('opName').Expected, cov('opName').Status], [2, 3, 'partial']);
   assert.equal(cov('maximumPermittedSpeed').Status, 'partial');
   assert.equal(cov('operatingLanguage').Status, 'missing');
+  assert.equal(cov('etcsBaseline').Status, 'partial');
   assert.equal(cov('signalType').Status, 'not fetched');
 
   const json = JSON.parse(routeBookJson(doc));
@@ -59,4 +60,25 @@ test('builds the D2 route book with coverage and the WPF-compatible JSON shape',
   assert.ok(html.includes('<td>2026-12-21 09:05</td>'));
   assert.ok(html.includes('<td class="nf">not fetched</td>'));
   assert.ok(html.includes('No D2 data in RINF.'));
+  assert.ok(html.indexOf('does not replace') < html.indexOf('<th>Distance</th>'), 'the reservation precedes the data');
+});
+
+test('WW-DATA-4: failed requests are reported as could not be fetched, never as missing', async () => {
+  const failing: RouteBookSource = { ...source, async getSectionD2Properties() { throw new Error('timeout'); } };
+  const doc = await buildRouteBook(failing, from, to, { distanceKm: 5, steps: [] }, path, [], () => {});
+  const status = (prop: string) => doc.Coverage.find((c) => c.Property === prop)!.Status;
+  assert.equal(status('operatingLanguage'), 'could not be fetched');
+  assert.equal(status('maximumPermittedSpeed'), 'could not be fetched');
+  assert.ok(!doc.Coverage.some((c) => c.Status === 'missing'));
+
+  const html = routeBookHtml(doc);
+  assert.ok(html.includes('details for 1 of 3 operational points (no. 2) and data for the sections of line'));
+  assert.ok(html.includes('2 / 3 (1 could not be fetched)'));
+  assert.ok(!html.includes('No D2 data in RINF.'));
+  assert.match(JSON.parse(routeBookJson(doc)).Source, /could not be fetched: details for 1 of 3/);
+});
+
+test('describeFailures shortens long lists of operational points', () => {
+  assert.match(describeFailures({ points: [7, 1, 2, 3], sections: false }, 9), /4 of 9 operational points \(no\. 1\u20133, 7\)/);
+  assert.match(describeFailures({ points: [1, 2, 3], sections: false }, 3), /details for all 3 operational points\.$/);
 });

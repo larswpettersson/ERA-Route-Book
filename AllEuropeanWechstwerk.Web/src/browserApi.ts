@@ -1,6 +1,7 @@
 import { EraService, pathFromSteps } from './lib/era.ts';
 import { countryName, toIso2 } from './lib/countries.ts';
-import { buildRouteBook, routeBookHtml, routeBookJson } from './lib/routeBook.ts';
+import { PointIndex, type SearchResult } from './lib/pointSearch.ts';
+import { buildRouteBook, describeFailures, routeBookHtml, routeBookJson } from './lib/routeBook.ts';
 import type { Destination, NearbyPoint, PathPoint as LibPathPoint, RouteResult, TrackEntry } from './lib/types.ts';
 import { distinct, safeName, stamp } from './lib/util.ts';
 
@@ -14,6 +15,8 @@ export interface PathPoint {
 export interface ExtraPoint { uri: string; name: string; lat: number; lon: number }
 export interface RouteDto {
   routeId: string; distanceKm: number; summary: string; from: Place; to: Place; path: PathPoint[]; extra: ExtraPoint[];
+  /** False when the running tracks could not be looked up in ERA. */
+  tracksFetched: boolean;
 }
 export interface Status {
   busy: boolean; ready: boolean; fraction: number; elapsedSeconds: number; error: string | null; logs: string[]; next: number;
@@ -21,6 +24,8 @@ export interface Status {
 export interface PropertyValue { property: string; value: string }
 export interface Selection { country: string; name: string }
 export interface Download { blob: Blob; name: string }
+/** What could not be fetched during an export; empty when everything was. */
+export type FetchProblem = string;
 
 /** Cache files written by a refresh in this browser (they override the published files until cleared). */
 export interface LocalCache {
@@ -45,6 +50,7 @@ export class BrowserApi {
   private started = 0;
   private stopped = 0;
   private readonly routes = new Map<string, RouteState>();
+  private searchIndex: PointIndex | null = null;
   private readonly era: EraService;
   private readonly localCache: LocalCache | null;
 
@@ -67,6 +73,7 @@ export class BrowserApi {
     this.fraction = 0;
     this.started = performance.now();
     try {
+      this.searchIndex = null;
       await this.era.load(force);
       this.append(`${this.era.countryCounts.length} countries available. Expand a country to pick a point.`);
       this.ready = true;
@@ -110,6 +117,13 @@ export class BrowserApi {
 
   async points(code: string): Promise<PointItem[]> {
     return this.era.readCountry(code).map((d) => ({ name: d.name }));
+  }
+
+  /** Points in every country whose name contains the text, ignoring case and accents. */
+  async searchPoints(query: string, limit: number): Promise<SearchResult> {
+    this.searchIndex ??= new PointIndex(this.era.countryCounts.flatMap(([country]) =>
+      this.era.readCountry(country).map((d) => ({ country, name: d.name }))));
+    return this.searchIndex.search(query, limit);
   }
 
   async details(uri: string): Promise<PropertyValue[]> {
@@ -177,7 +191,7 @@ export class BrowserApi {
 
     const round = (v: number, n: number) => Math.round(v * 10 ** n) / 10 ** n;
     return {
-      routeId, distanceKm: route.distanceKm, summary,
+      routeId, distanceKm: route.distanceKm, summary, tracksFetched: entries.length > 0,
       from: { name: from.name, country: toIso2(from.country) },
       to: { name: to.name, country: toIso2(to.country) },
       path: path.map((p, i) => {
@@ -198,17 +212,17 @@ export class BrowserApi {
   }
 
   /** Word route book built in the browser; mapPng is an optional screenshot of the map. */
-  async exportWord(id: string, mapPng: Uint8Array | null): Promise<Download> {
+  async exportWord(id: string, mapPng: Uint8Array | null): Promise<Download & { problem: FetchProblem }> {
     const s = this.get(id);
     const { exportWordRouteBook } = await import('./export/wordExport.ts');
-    const blob = await exportWordRouteBook({ era: this.era, ...s, mapPng, log: (m) => this.append(m) });
+    const { blob, failed } = await exportWordRouteBook({ era: this.era, ...s, mapPng, log: (m) => this.append(m) });
     const name = `RouteBook_${safeName(s.from.name)}_${safeName(s.to.name)}_${stamp()}.docx`;
     this.append('Route book saved: ' + name);
-    return { blob, name };
+    return { blob, name, problem: describeFailures({ points: failed, sections: false }, s.path.length) };
   }
 
   /** D2 route book as JSON and HTML. */
-  async exportD2(id: string): Promise<{ json: Download; html: Download }> {
+  async exportD2(id: string): Promise<{ json: Download; html: Download; problem: FetchProblem }> {
     const s = this.get(id);
     const doc = await buildRouteBook(this.era, s.from, s.to, s.route, s.path, s.entries, (m) => this.append(m));
     const name = `RouteBookD2_${stamp()}`;
@@ -216,6 +230,7 @@ export class BrowserApi {
     return {
       json: { blob: new Blob([routeBookJson(doc)], { type: 'application/json;charset=utf-8' }), name: `${name}.json` },
       html: { blob: new Blob([routeBookHtml(doc)], { type: 'text/html;charset=utf-8' }), name: `${name}.html` },
+      problem: describeFailures(doc.Failed, doc.Points.length),
     };
   }
 }

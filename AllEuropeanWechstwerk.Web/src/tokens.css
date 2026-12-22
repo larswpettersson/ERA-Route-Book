@@ -1,0 +1,26 @@
+/* Generated from tokens.json (mode/light) */
+:root {
+  --info: #18456D;
+  --success: #346E4E;
+  --warning: #6D4501;
+  --foreground-base: #0D1117;
+  --error: #5D1A14;
+  --background-base: #EAF0F6;
+  --background-elevated: #FAFBFC;
+  --background-sunken: #E0E6EC;
+  --background-info: #7CB8F0;
+  --background-success: #B9EDC4;
+  --background-warning: #FAD153;
+  --background-error: #D79A96;
+  --foreground-muted: #57606A;
+  --foreground-subtle: #8B949E;
+  --brand-primary: #D70000;
+  --brand-primary-subtle: #FFE5E5;
+  --brand-on-primary: #FFFFFF;
+  --brand-secondary: #B30000;
+  --brand-on-secondary: #FFFFFF;
+  --brand-tertiary: #870000;
+  --brand-on-tertiary: #FFFFFF;
+  --brand-inverted: #FF4444;
+  --brand-on-inverted: #FFFFFF;
+}

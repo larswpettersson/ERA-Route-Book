@@ -13,10 +13,10 @@ const TUFT = 'M-7 0 L-4 -11 L-1 0 L2 -14 L5 0 L8 -9 L9 0Z';
 // and scrub rushing past to give the impression of travelling along the rail.
 export default function Spinner() {
   return (
-    <div className="spin">
+    <div className="spin" role="status">
       <div className="card">
         <div className="scene">
-          <svg width="400" height="160" viewBox="0 30 400 160">
+          <svg width="400" height="160" viewBox="0 30 400 160" aria-hidden="true">
             <path d="M0 108 L40 96 L70 100 L105 88 L140 100 L170 104 L178 108 Z" fill="#fff" stroke="#000" strokeWidth="2" />
             <path d="M222 108 L240 96 L262 88 L285 78 L300 90 L325 82 L360 96 L400 92 V108 Z" fill="#fff" stroke="#000" strokeWidth="2" />
             <path d="M250 108 L275 96 L290 90 L305 100 L330 108 Z" fill="#000" />

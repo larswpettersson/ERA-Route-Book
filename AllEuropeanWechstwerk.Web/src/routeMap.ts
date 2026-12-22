@@ -14,10 +14,12 @@ interface Pt {
   sig: string;
   track: string;
   src?: 'name' | 'osm' | 'geo';
+  /** The RINF coordinate contradicts the rail distances: shown, but not used for drawing. */
+  rejected?: boolean;
 }
 
 interface Extra { lat: number; lon: number; name: string; uri: string }
-interface Piece { line: LL[]; ok: boolean; from: string; to: string }
+interface Piece { line: LL[]; ok: boolean; unreachable?: boolean; from: string; to: string }
 interface Wp { ll: LL; name: string }
 interface Place { name: string; country: string }
 
@@ -39,6 +41,9 @@ interface Run {
   finalPass: boolean;
   guessOf: ((p: Pt) => LL) | null;
 }
+
+/** Outline of the marker for a RINF coordinate that contradicts the rail distances, in a 16 x 16 box. */
+export const REJECTED_PATH = 'M8 1 L15 8 L8 15 L1 8 Z M5.5 5.5 L10.5 10.5 M10.5 5.5 L5.5 10.5';
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
@@ -115,11 +120,16 @@ export class RouteMap {
   private controls: L.Control[] = [];
   private run: Run | null = null;
   private lastBad = -1;
+  /** The latest rail router request got no usable answer (network error, rate limit or server error). */
+  private unreachable = false;
+  private readonly still: boolean;
 
   constructor(el: HTMLElement, private h: MapHandlers) {
+    const still = this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Roughly the area of the ERA member states (Europe); panning and zooming out are limited to it.
     const bounds = L.latLngBounds([34, -25], [72, 45]);
-    this.map = L.map(el, { maxBounds: bounds, maxBoundsViscosity: 1.0, minZoom: 4 }).setView([50, 10], 4);
+    this.map = L.map(el, { maxBounds: bounds, maxBoundsViscosity: 1.0, minZoom: 4,
+      zoomAnimation: !still, fadeAnimation: !still, markerZoomAnimation: !still, inertia: !still }).setView([50, 10], 4);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       { maxZoom: 18, maxNativeZoom: 16, minZoom: 4, bounds, attribution: 'Tiles &copy; Esri | Routing &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, OpenRailRouting | Data: ERA RINF' }).addTo(this.map);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
@@ -146,10 +156,11 @@ export class RouteMap {
   }
 
   private note(text: string) {
-    const c = new L.Control({ position: 'bottomleft' });
+    this.h.log(text);
+    const c = new L.Control({ position: 'topright' });
     c.onAdd = () => {
-      const d = L.DomUtil.create('div');
-      d.style.cssText = 'background:white;padding:6px 10px;border:1px solid #c00;font:13px sans-serif;max-width:480px';
+      const d = L.DomUtil.create('div', 'map-note');
+      d.setAttribute('role', 'status');
       d.textContent = text;
       return d;
     };
@@ -176,7 +187,7 @@ export class RouteMap {
         if (d < best) best = d;
       }
       if (best > lim) return;
-      L.circleMarker([e.lat, e.lon], { radius: 4, color: '#2a6fdb', weight: 2, fillColor: 'white', fillOpacity: 1 }).addTo(this.nearLayer)
+      L.circleMarker([e.lat, e.lon], { radius: 4, className: 'm-nearby' }).addTo(this.nearLayer)
         .bindTooltip(e.name + '<br>on the drawn track, not in the ERA section chain');
     });
   }
@@ -295,6 +306,7 @@ export class RouteMap {
     const u = 'https://routing.openrailrouting.org/route?profile=all_tracks&points_encoded=false'
       + wps.map(w => '&point=' + w[0].toFixed(5) + ',' + w[1].toFixed(5)).join('');
     this.lastBad = -1;
+    this.unreachable = true;
     // Network errors, rate limiting (429) and server errors (5xx) are retried; a real 'no route' answer (4xx) is not.
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -305,6 +317,7 @@ export class RouteMap {
           continue;
         }
         const r = await resp.json();
+        this.unreachable = false;
         if (r.paths && r.paths.length) {
           return { line: r.paths[0].points.coordinates.map((c: number[]) => [c[1], c[0]] as LL), km: r.paths[0].distance / 1000 };
         }
@@ -376,7 +389,7 @@ export class RouteMap {
       }
       const r3 = await this.probeRoute(first.ll, last.ll);
       if (r3) return [{ line: r3.line, ok: true, from: first.name, to: last.name }];
-      return [{ line: [], ok: false, from: first.name, to: last.name }];
+      return [{ line: [], ok: false, unreachable: this.unreachable, from: first.name, to: last.name }];
     }
     const m = w.length >> 1;
     return (await this.routeSeg(w.slice(0, m + 1))).concat(await this.routeSeg(w.slice(m)));
@@ -423,30 +436,32 @@ export class RouteMap {
       }
       if (!c) this.note('No map position found for ' + places[i].name + ', so no rail route can be drawn.');
       this.h.log('end point ' + places[i].name + ' (' + places[i].country + ') -> ' + (c ? c[0].toFixed(5) + ',' + c[1].toFixed(5) : 'not found'));
-      if (c) { ends.push(c); L.marker(c, { icon: L.divIcon({ className: 'end-pin', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(this.routeLayer).bindPopup(places[i].name + '<br>' + label); }
+      if (c) { ends.push(c); L.marker(c, {
+        zIndexOffset: 1000,
+        title: (i === 0 ? 'Start: ' : 'Destination: ') + places[i].name,
+        icon: L.divIcon({ className: 'end-pin ' + (i === 0 ? 'start' : 'dest'), html: i === 0 ? 'A' : 'B', iconSize: [22, 22], iconAnchor: [11, 11] }),
+      }).addTo(this.routeLayer).bindPopup(places[i].name + '<br>' + label); }
     }
     if (ends.length === 2) {
       const withCoords = run.allpts.filter(p => p.lat != null);
       const sp = this.splitConsistent(withCoords);
-      sp.bad.forEach(p => {
-        L.circleMarker([p.lat!, p.lon!], { radius: 6, color: 'orange', weight: 2, fillColor: 'white', fillOpacity: 1 }).addTo(this.routeLayer)
-          .bindTooltip(p.name + ': RINF coordinates inconsistent with the rail distance, ignored');
-      });
+      sp.bad.forEach(p => { p.rejected = true; });
       const wps: Wp[] = [{ ll: ends[0], name: places[0].name }]
         .concat(sp.ok.map(p => ({ ll: [p.lat!, p.lon!] as LL, name: p.name })), [{ ll: ends[1], name: places[1].name }]);
-      let line: LL[] = [], failed = 0;
-      const missing: string[] = [];
+      let line: LL[] = [];
+      const missing: string[] = [], unreached: string[] = [];
       // Windows of 12 waypoints (overlapping by one) keep each request small.
       for (let s = 0; s < wps.length - 1; s += 11) {
         const pieces = await this.routeSeg(wps.slice(s, Math.min(s + 12, wps.length)));
         if (run.cancelled) return;
         pieces.forEach(pc => {
           line = line.concat(pc.line);
-          if (pc.ok) L.polyline(pc.line, { color: 'red', weight: 4 }).addTo(this.routeLayer).bindTooltip(label + ' (ERA); ' + pc.from + ' - ' + pc.to, { sticky: true });
-          else { failed++; missing.push(pc.from + ' - ' + pc.to); }
+          if (pc.ok) L.polyline(pc.line, { className: 'm-route' }).addTo(this.routeLayer).bindTooltip(label + ' (ERA); ' + pc.from + ' - ' + pc.to, { sticky: true });
+          else { (pc.unreachable ? unreached : missing).push(pc.from + ' - ' + pc.to); }
         });
       }
-      if (failed) this.note('The rail net could not be connected for: ' + missing.join('; ') + '. No track is drawn for these parts.');
+      if (unreached.length) this.note('The rail routing service could not be reached, so no track is drawn for: ' + unreached.join('; ') + '. The distance and the list of points are not affected.');
+      if (missing.length) this.note('The rail net could not be connected for: ' + missing.join('; ') + '. No track is drawn for these parts.');
       all = all.concat(line);
       this.placePoints(run, line.length ? line : null);
       try { this.plotNearby(run, line); } catch { /* optional layer */ }
@@ -465,7 +480,7 @@ export class RouteMap {
       this.placePoints(run, line.length ? line : null);
     } else this.placePoints(run, null);
     all = all.concat(ends);
-    if (all.length > 1) this.map.fitBounds(all, { padding: [40, 40] });
+    if (all.length > 1) this.map.fitBounds(all, { padding: [40, 40], animate: !this.still });
     else if (all.length === 1) this.map.setView(all[0], 9);
   }
 
@@ -496,7 +511,7 @@ export class RouteMap {
       const total = allpts[allpts.length - 1].cumKm;
       anchors.push([0, 0]);
       allpts.forEach(p => {
-        if (p.lat != null) {
+        if (p.lat != null && !p.rejected) {
           const d = nearestDist([p.lat, p.lon!]);
           if (d >= anchors[anchors.length - 1][1]) anchors.push([p.cumKm, d]);
         }
@@ -566,9 +581,13 @@ export class RouteMap {
       let pos: LL | null = p.lat != null ? [p.lat, p.lon!] : null, approx = false;
       if (!pos && line) { if (!run.finalPass) return; pos = approxPos(p); approx = true; }
       if (!pos) return;
-      const m = L.circleMarker(pos, { radius: 5, color: approx ? '#888' : 'firebrick', weight: 2, fillColor: 'white', fillOpacity: 1 }).addTo(this.ptLayer);
+      const m = p.rejected
+        ? L.marker(pos, { keyboard: false, icon: L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8],
+          html: `<svg width="16" height="16" viewBox="0 0 16 16"><path class="m-rejected" d="${REJECTED_PATH}"/></svg>` }) }).addTo(this.ptLayer)
+        : L.circleMarker(pos, { radius: 5, className: approx ? 'm-approx' : 'm-point' }).addTo(this.ptLayer);
       const tip = (p.sig ? p.sig + '  ' : '') + p.name + (p.track ? '<br>' + p.track : '') + '<br>' + p.cumKm + ' km'
         + (approx ? ' (position approximate)' : '')
+        + (p.rejected ? '<br>RINF coordinates inconsistent with the rail distance, not used for the route' : '')
         + (p.src === 'name' ? ' (position of the same-named point in ERA)' : '')
         + (p.src === 'osm' ? ' (position from OpenStreetMap station of the same name)' : '')
         + (p.src === 'geo' ? ' (position found by name search along the track)' : '');

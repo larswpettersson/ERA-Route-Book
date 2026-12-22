@@ -5,7 +5,7 @@ import {
 import type { Destination, Log, PathPoint, PointProperty, RouteResult, TrackEntry } from '../lib/types.ts';
 import { displayOf, tipOf } from '../lib/types.ts';
 import { formatLocal, localName, mapLimit } from '../lib/util.ts';
-import { RINF_SOURCE } from '../lib/routeBook.ts';
+import { describeFailures, RINF_SOURCE } from '../lib/routeBook.ts';
 import { renderSchematic } from './schematic.ts';
 
 interface Op {
@@ -14,6 +14,7 @@ interface Op {
   point: PathPoint;
   country: string;
   props: PointProperty[];
+  failed: boolean;
 }
 
 const TOPICS: [topic: string, keys: string[]][] = [
@@ -43,24 +44,29 @@ export interface WordExportInput {
   signal?: AbortSignal;
 }
 
-/** Builds a Word "route book" draft from ERA RINF data for the calculated route. */
-export async function exportWordRouteBook(input: WordExportInput): Promise<Blob> {
+/** Builds a Word "route book" draft from ERA RINF data; failed lists the points (No) whose data could not be fetched. */
+export async function exportWordRouteBook(input: WordExportInput): Promise<{ blob: Blob; failed: number[] }> {
   const { era, from, to, route, path, entries, mapPng, log, signal } = input;
   let done = 0;
   const ops = await mapLimit(path, 4, async (point, i): Promise<Op> => {
     signal?.throwIfAborted();
     const entry = entries.find((e) => e.uri === point.uri) ?? { uri: point.uri, name: point.name, signature: '', track: '', km: '', line: '' };
     let props: PointProperty[] = [];
+    let failed = false;
     try {
       props = await era.getPointDetails(point.uri, signal);
     } catch (e) {
+      signal?.throwIfAborted();
+      failed = true;
       log(`  details failed for ${point.name}: ${(e as Error).message}`);
     }
     const country = props.find((p) => p.rawProperty.toLowerCase().endsWith('incountry'));
     done++;
     if (done % 10 === 0 || done === path.length) log(`Route book: collected data for ${done}/${path.length} points...`);
-    return { no: i + 1, entry, point, country: country ? localName(country.rawValue) : '', props };
+    return { no: i + 1, entry, point, country: country ? localName(country.rawValue) : '', props, failed };
   });
+
+  const failed = ops.filter((o) => o.failed).map((o) => o.no);
 
   const schematic = await renderSchematic(
     ops.map((o) => ({ name: o.entry.name, country: o.country, cumulativeKm: o.point.cumulativeKm })), route.distanceKm);
@@ -68,6 +74,13 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
   const body: (Paragraph | Table)[] = [];
   body.push(para('Route Book (draft)', 'Title'));
   body.push(para(`${displayOf(from)}  \u2192  ${displayOf(to)}`, 'Subtitle'));
+  body.push(para(
+    'This document is generated from RINF data only. It is a draft that supports, but does not replace, ' +
+      'the route book that infrastructure managers must provide under Regulation (EU) 2019/773 (TSI OPE, 4.2.1.2.2 and Appendix D). ' +
+      'The route is the shortest registered distance and has not been checked against a specific train.',
+    'Note'));
+  const problem = describeFailures({ points: failed, sections: false }, ops.length);
+  if (problem) body.push(para(`${problem} This does not mean that RINF lacks the data. Export again when ERA can be reached.`, 'Note'));
 
   body.push(para('1. Route summary', 'Heading1'));
   const countries = [...new Set(ops.map((o) => o.country).filter((c) => c !== ''))];
@@ -80,10 +93,6 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
     ['Generated', formatLocal(new Date())],
     ['Source', RINF_SOURCE],
   ], { boldFirstCol: true }));
-  body.push(para(
-    'This document is generated from RINF data only. It is a draft that supports, but does not replace, ' +
-      'the route book that infrastructure managers must provide under Regulation (EU) 2019/773 (TSI OPE, 4.2.1.2.2 and Appendix D).',
-    'Note'));
 
   body.push(para('2. Route overview', 'Heading1'));
   if (mapPng) {
@@ -100,6 +109,8 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
     ops.map((o) => [String(o.no), o.entry.signature, o.point.name, o.country, o.point.legKm.toFixed(2), o.point.cumulativeKm.toFixed(2), o.entry.track]),
     { numericCols: [0, 4, 5] }));
 
+  if (entries.length === 0) body.push(para('Running tracks could not be fetched.', 'Note'));
+
   body.push(para('4. Data availability in RINF', 'Heading1'));
   body.push(para('Number of route points where RINF holds data for each topic (indicative checklist, not the verbatim Appendix D2).', 'Note'));
   const cov = TOPICS.map(([topic, keys]) => {
@@ -107,7 +118,9 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
       p.rawProperty.toLowerCase().includes(k) || p.property.toLowerCase().includes(k)))).length;
     const share = ops.length === 0 ? 0 : (100 * n) / ops.length;
     return [topic, `${n} / ${ops.length}`, `${share.toFixed(0)} %`,
-      n === 0 ? 'Not registered - must come from the infrastructure manager' : n === ops.length ? 'Complete' : 'Partial'];
+      n === ops.length ? 'Complete'
+        : failed.length > 0 ? `${n === 0 ? '' : 'Partial - '}${failed.length} of ${ops.length} points could not be fetched`
+        : n === 0 ? 'Not registered - must come from the infrastructure manager' : 'Partial'];
   });
   body.push(table([3600, 1300, 1000, 3100], ['Topic', 'Points', 'Share', 'Status'], cov, { numericCols: [1, 2] }));
 
@@ -115,7 +128,7 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
   for (const o of ops) {
     body.push(para(`${o.no}. ${tipOf(o.entry)}  (${o.point.cumulativeKm.toFixed(2)} km)`, 'Heading3'));
     if (o.props.length === 0) {
-      body.push(para('No data returned.', 'Note'));
+      body.push(para(o.failed ? 'RINF data could not be fetched.' : 'No data registered in RINF.', 'Note'));
       continue;
     }
     body.push(table([3400, 5600], ['Property', 'Value'], o.props.map((p) => [p.property, p.value])));
@@ -145,7 +158,7 @@ export async function exportWordRouteBook(input: WordExportInput): Promise<Blob>
       children: body,
     }],
   });
-  return Packer.toBlob(doc);
+  return { blob: await Packer.toBlob(doc), failed };
 }
 
 function style(font: string, pt: number, bold: boolean, color: string, before: number, after: number, italics = false) {

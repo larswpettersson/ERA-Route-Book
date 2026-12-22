@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { RouteMap } from './routeMap';
 import type { RouteDto } from './api';
+import MapLegend from './MapLegend';
 import Spinner from './Spinner';
 
 interface Props {
@@ -36,8 +37,11 @@ export default function MapView({ mapRef, route, drawing, onDrawing, onLog, onPo
 
   return (
     <div className="mapwrap" ref={mapRef}>
-      <div ref={el} className="map" />
-      {drawing && <Spinner />}
+      <div className="map-area">
+        <div ref={el} className="map" role="region" aria-label="Map of the route" />
+        {drawing && <Spinner />}
+      </div>
+      {route && <MapLegend />}
     </div>
   );
 }

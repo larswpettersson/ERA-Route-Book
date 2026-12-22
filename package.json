@@ -1,0 +1,13 @@
+{
+  "name": "era-route-book-tokens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Design tokens and Penpot sync tooling for All European Wechstwerk",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/build/validate-json.mjs",
+    "build:penpot": "node scripts/build/embed-for-penpot.mjs",
+    "build:css": "node scripts/codegen/tokens-to-css.mjs",
+    "build": "npm run validate && npm run build:penpot && npm run build:css"
+  }
+}

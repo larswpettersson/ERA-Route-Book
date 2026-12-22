@@ -12,6 +12,7 @@ There is no backend. Everything runs in the browser, so the app can be hosted on
 - `src/api.ts` – browser wiring. The published cache is read from `./data/`, and a cache refreshed in the browser is
   kept in IndexedDB.
 - `src/routeMap.ts` – the Leaflet map logic (geocoding, rail routing, point placement).
+- `src/tokens.css` – colours generated from `../tokens.json` with `npm run tokens`; do not edit by hand.
 - `server/devServer.ts` – dev/preview only: serves `/data` from `../AllEuropeanWechstwerk/Data` and proxies `/sparql`.
 - `scripts/refresh-cache.ts` – refreshes the RINF cache from ERA (used by GitHub Actions).
 
@@ -27,6 +28,7 @@ Requires Node.js 22.18 or later. No .NET is needed.
 | `npm run dev` / `npm run preview` | Dev server or preview of the build, with `/data` and the `/sparql` proxy |
 | `npm run build` | Static site in `dist/`; the RINF cache is copied to `dist/data/` |
 | `npm test` | Unit tests (Node's built-in test runner) |
+| `npm run tokens` | Regenerates `src/tokens.css` after a change in `../tokens.json` |
 | `npm run typecheck` | TypeScript check |
 | `npm run refresh-cache` | Fetches everything from ERA again and writes `../AllEuropeanWechstwerk/Data` |
 

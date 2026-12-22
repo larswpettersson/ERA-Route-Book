@@ -12,6 +12,9 @@ exports. Runs entirely in the browser.
 | --- | --- |
 | `AllEuropeanWechstwerk.Web/` | The static web app (Vite + React + TypeScript), published to GitHub Pages. See its [README](AllEuropeanWechstwerk.Web/README.md). |
 | `AllEuropeanWechstwerk/` | The original Windows desktop app (WPF, .NET). `Data/` holds the RINF cache shared by both apps. |
+| `docs/` | [Design principles](docs/designprinciper.en.md), [requirements](docs/kravunderlag-wechstwerk.en.md) and [token workflow](docs/tokens.en.md). Every document is in English (`*.en.md`) and Swedish (`*.md`). |
+| `tokens.json`, `scripts/` | Design tokens, and scripts that validate them, generate CSS and sync them with Penpot. |
+| `.claude/skills/` | Agent skills that check token colours for WCAG contrast and colour blindness, and keep `docs/` in Swedish and English. |
 | `RouteBook_Template_D2.md` | Route book template aligned to TSI OPE Appendix D2 and RINF. |
 | `.github/workflows/` | `pages.yml` builds and deploys the site; `refresh.yml` refreshes the RINF cache from ERA weekly. |
 
@@ -24,5 +27,5 @@ exports. Runs entirely in the browser.
 ## Data sources
 
 - Railway infrastructure: [ERA RINF Knowledge Graph](https://data-interop.era.europa.eu/) (public SPARQL endpoint).
-- Map: Esri World Imagery tiles; geocoding and rail routing from OpenStreetMap (Nominatim, Photon, Overpass,
+- Map: Esri World Light Gray tiles; geocoding and rail routing from OpenStreetMap (Nominatim, Photon, Overpass,
   OpenRailRouting).
